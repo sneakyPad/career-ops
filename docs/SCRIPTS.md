@@ -1946,6 +1946,44 @@ npm run openai:eval -- "JD text"
 
 ---
 
+## rules:eval / rules:batch
+
+Evaluate postings **without any LLM**: `rules-eval.mjs` scores the five
+dimensions from `modes/_shared.md` (CV match, North Star, Comp, Cultural
+signals, Red flags) with keyword and rule matching over the JD, `cv.md` and
+`config/profile.yml`. Zero tokens, no network call, and the same input always
+gives the same score. Output is the usual report in `reports/` (A-H headings,
+header fields, archived JD, Machine Summary) plus a tracker addition, so
+`merge-tracker.mjs`, the dashboard and `verify-pipeline.mjs` work unchanged.
+
+```bash
+npm run rules:eval -- --file ./jds/my-job.md
+node rules-eval.mjs --file ./jds/my-job.md --json --no-save   # inspect only
+node rules-eval.mjs --url https://jobs.ashbyhq.com/acme/123   # known ATS APIs
+npm run rules:batch                                           # batch-runner.sh --cli rules
+```
+
+How the score is built:
+
+| Dimension | Rule |
+|---|---|
+| CV match | Must-have skills under the JD's requirements heading found in `cv.md` (1 + 4 × coverage), nice-to-haves move it ±0.1; falls back to all skills named in the JD. `bonus_skills` / `avoid_skills` adjust it. |
+| North Star | JD title vs `target_roles` (5 primary, 4 archetype, 3 partial, 1 none), minus seniority distance and an "N+ years" gap vs `experience_years`; `positive_keywords` nudge it up. |
+| Comp | Posted annual band vs `compensation.minimum` (same currency only). No figure → unknown. |
+| Cultural signals | Detected remote/hybrid/on-site vs `work_mode`, `locations`, and positive signals (async, learning budget, leave, equity). |
+| Red flags | `dealbreakers` (hard stop → `Skip`, score capped at `hard_stop_cap`), `red_flags`, no sponsorship when you need it, candidate fees, unpaid/commission-only, fixed term, culture red-flag wording. |
+
+Global score = weighted mean of the dimensions that have evidence (weights in
+`rules_eval.weights`); unknown dimensions are left out rather than scored
+neutral. The decision comes from `lib/score-action.mjs`, like every other
+evaluator. Configure everything under `rules_eval:` in `config/profile.yml`
+(see `config/profile.example.yml`).
+
+What it does not do: company research, market salary data, story selection,
+cover letters. Those blocks say so in the report instead of inventing content.
+
+---
+
 ## eval:golden
 
 Compares a candidate model's `---SCORE_SUMMARY---` block to the frozen golden cases in `evals/`. The metric is agreement with that reference, not absolute correctness. Archetype agreement is the pass/fail gate; score agreement is a tolerance band around the reference score. See [evals/README.md](../evals/README.md).
