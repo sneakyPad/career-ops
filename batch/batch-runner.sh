@@ -11,6 +11,7 @@ set -euo pipefail
 #   gemini    — gemini -p
 #   qwen      — qwen -p
 #   grok      — grok -p with --always-approve
+#   rules     — node rules-eval.mjs: deterministic rule-based scoring, no LLM, zero tokens
 #
 # Only claude supports --strict-mcp-config and --parallel > 1. Claude and grok
 # share the rate-limit/session retry loop. Other CLIs run one attempt.
@@ -160,7 +161,8 @@ unless --model overrides it.
 Usage: batch-runner.sh [OPTIONS]
 
 Options:
-  --cli NAME           Agent CLI to use: claude (default), opencode, gemini, qwen, grok
+  --cli NAME           Agent CLI to use: claude (default), opencode, gemini, qwen, grok,
+                       or rules (no LLM: node rules-eval.mjs, zero tokens)
   --model NAME         Model for the CLI (e.g. qwen2.5:32b for opencode/ollama).
                        For claude, overrides the tier-resolved model (otherwise
                        the spend_tier in config/profile.yml, or in the file
@@ -427,7 +429,8 @@ check_prerequisites() {
     gemini)   cli_cmd="gemini" ;;
     qwen)     cli_cmd="qwen" ;;
     grok)     cli_cmd="grok" ;;
-    *) echo "ERROR: Unknown --cli '$CLI'. Supported: claude, opencode, gemini, qwen, grok"; exit 1 ;;
+    rules)    cli_cmd="node" ;;
+    *) echo "ERROR: Unknown --cli '$CLI'. Supported: claude, opencode, gemini, qwen, grok, rules"; exit 1 ;;
   esac
 
   if ! command -v "$cli_cmd" &>/dev/null; then
@@ -442,7 +445,7 @@ check_prerequisites() {
 
   # --parallel > 1 and --strict-mcp-config are claude-only. Grok shares the
   # rate-limit pause, and still runs one worker at a time.
-  if [[ "$CLI" != "claude" && "$PARALLEL" -gt 1 ]]; then
+  if [[ "$CLI" != "claude" && "$CLI" != "rules" && "$PARALLEL" -gt 1 ]]; then
     echo "WARN: --parallel >1 is not supported for --cli $CLI (local models run sequentially). Resetting to 1."
     PARALLEL=1
   fi
@@ -1826,6 +1829,13 @@ process_offer() {
         ;;
       grok)
         run_worker grok --always-approve --output-format plain ${model_args[@]+"${model_args[@]}"} -p "$full_prompt" > "$log_file" 2>&1 || exit_code=$?
+        ;;
+      rules)
+        # No LLM: score the pre-fetched JD with deterministic rules. The worker
+        # writes the report and tracker addition and prints the Step 6 JSON.
+        run_worker node "$PROJECT_DIR/rules-eval.mjs" --batch --file "$jd_file" \
+          --posting-url "$url" --report-num "$report_num" --date "$date" --batch-id "$id" \
+          > "$log_file" 2>&1 || exit_code=$?
         ;;
     esac
 

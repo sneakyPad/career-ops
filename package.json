@@ -14,6 +14,8 @@
     "or:pipeline": "node openrouter-runner.mjs pipeline",
     "or:eval": "node openrouter-runner.mjs evaluate",
     "or:apply": "node openrouter-runner.mjs apply",
+    "rules:eval": "node rules-eval.mjs",
+    "rules:batch": "bash batch/batch-runner.sh --cli rules",
     "verify": "node verify-pipeline.mjs",
     "lint": "node scripts/check-syntax.mjs",
     "normalize": "node normalize-statuses.mjs",

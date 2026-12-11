@@ -275,6 +275,7 @@ This installs the `career-ops` binary globally, so you can run `career-ops init 
 
 - **From any folder, as a Claude Code plugin:** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md).
 - **Without an AI CLI:** standalone Gemini, Ollama and OpenAI-compatible scripts evaluate a JD on their own. See [docs/SCRIPTS.md](docs/SCRIPTS.md#geminieval--ollamaeval--openaieval).
+- **Without any LLM (zero tokens):** `node rules-eval.mjs --file jd.md` scores a posting with deterministic keyword/rule matching against `cv.md` and `config/profile.yml`; `batch/batch-runner.sh --cli rules` does the same for a whole batch. See [docs/SCRIPTS.md](docs/SCRIPTS.md#ruleseval--rulesbatch).
 
 > **The system is designed to be customized by your AI coding CLI itself.** Modes, archetypes, scoring weights, negotiation scripts -- just ask it to change them. It reads the same files it uses, so it knows exactly what to edit.
 
