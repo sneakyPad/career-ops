@@ -321,6 +321,8 @@ cv:
 #   weights: { cv_match: 0.35, north_star: 0.25, comp: 0.15, culture: 0.15, red_flags: 0.10 }
 #   work_mode: [remote, hybrid]        # accepted: remote | hybrid | onsite
 #   locations: ["Berlin", "Munich"]    # cities that count as a location match
+#   eligible_locations: ["Germany", "Europe", "EMEA"]  # posting location must name one, else geo red flag
+#                                      # (default: location.country + authorized_in + Europe/EU/EMEA/Anywhere)
 #   experience_years: 7                # compared with "N+ years" in the JD
 #   target_seniority: [senior, staff]  # intern|junior|mid|senior|lead|staff|manager
 #   dealbreakers:                      # any phrase in the JD → hard stop, Skip
@@ -332,6 +334,7 @@ cv:
 #   bonus_skills: ["Kubernetes"]       # present in the JD → CV match bonus
 #   avoid_skills: ["PHP"]              # present in the JD → CV match penalty
 #   hard_stop_cap: 2.0                 # max global score when a dealbreaker hits
+#   geo_restricted_cap: 3.4            # max global score when the location is outside eligible_locations
 
 # Optional user-owned LaTeX CV for `/career-ops latex-tex` (opt-in tailoring in place).
 # cv.md remains the default source of truth for evaluations and auto-pipeline.

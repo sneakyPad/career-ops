@@ -51,6 +51,7 @@ OPTIONS
   --posting-url <url>   Posting URL for the report header and tracker dedup
   --company <name>      Company name (otherwise detected from the JD)
   --title <role>        Role title (otherwise detected from the JD)
+  --location <text>     Posting location (otherwise a Location: line in the JD)
   --json                Print the evaluation as JSON
   --no-save             Do not write the report or tracker addition
   --batch               Batch worker mode (needs --report-num, --date, --batch-id)
@@ -61,7 +62,7 @@ TUNING
   See config/profile.example.yml.
 `;
 
-const VALUE_FLAGS = ['--file', '--url', '--posting-url', '--company', '--title', '--report-num', '--date', '--batch-id'];
+const VALUE_FLAGS = ['--file', '--url', '--posting-url', '--company', '--title', '--location', '--report-num', '--date', '--batch-id'];
 
 export function parseArgs(argv) {
   const opts = { jdParts: [], save: true, json: false, batch: false };
@@ -188,7 +189,7 @@ async function main(argv) {
   const cvText = existsSync(cvPath) ? readFileSync(cvPath, 'utf-8') : '';
   if (!cvText.trim()) console.warn('⚠️   cv.md not found: CV match will be unknown.');
 
-  const ev = evaluate({ jdText, cvText, profile, title: opts.title ?? null, company: opts.company ?? null });
+  const ev = evaluate({ jdText, cvText, profile, title: opts.title ?? null, company: opts.company ?? null, location: opts.location ?? null });
   const today = opts.date || localToday();
 
   if (opts.json && !opts.batch) {

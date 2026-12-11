@@ -11,7 +11,7 @@ import { join } from 'path';
 import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
 import {
   evaluate, combine, resolveRulesConfig, detectWorkMode, detectWorkAuth, detectSeniority,
-  scoreRedFlags, renderReport, withArchive, DEFAULT_WEIGHTS, HARD_STOP_CAP,
+  scoreRedFlags, renderReport, postingLocation, checkLocation, withArchive, DEFAULT_WEIGHTS, HARD_STOP_CAP,
 } from '../lib/rules-eval-core.mjs';
 import { loadYaml } from '../lib/yaml-document.mjs';
 import { machineSummaryStart } from '../lib/machine-summary-section.mjs';
@@ -102,6 +102,17 @@ const BAD_JD = [
   ok('combine renormalizes over known dimensions', combine(dims, { a: 1, b: 1, c: 10 }) === 3);
   ok('combine with no evidence is a neutral 3.0', combine({ x: { unknown: true } }, { x: 1 }) === 3);
   ok('hard stop caps the score', combine({ a: { score: 5, unknown: false } }, { a: 1 }, { hardStop: true }) === HARD_STOP_CAP);
+
+  const geoCfg = resolveRulesConfig({ location: { country: 'Germany', authorized_in: ['Germany'] } });
+  ok('location line read from the JD head', postingLocation('Location: Remote - Poland\n\nWe build.') === 'Remote - Poland');
+  ok('explicit location wins', postingLocation('Location: Paris', 'Berlin, Germany') === 'Berlin, Germany');
+  ok('country-bound remote elsewhere is restricted', checkLocation('Remote - Poland', geoCfg).status === 'restricted');
+  ok('home country is eligible', checkLocation('Remote, Germany', geoCfg).status === 'eligible');
+  ok('Europe-wide is eligible by default', checkLocation('Remote · Europe', geoCfg).status === 'eligible');
+  ok('no location is unknown, not restricted', checkLocation(null, geoCfg).status === 'unknown');
+  const restricted = evaluate({ jdText: `Location: Remote - Poland\n\n${GOOD_JD}`, cvText: CV, profile: { ...PROFILE, location: { ...PROFILE.location, country: 'Germany' } } });
+  ok('restricted location adds a geo red flag', restricted.dims.red_flags.soft.some((f) => f.id === 'geo_restriction'));
+  ok('restricted location caps the score at Consider', restricted.score <= 3.4 && restricted.decision === 'Consider', `${restricted.score} ${restricted.decision}`);
 
   const red = scoreRedFlags('Please pay a registration fee.', resolveRulesConfig(null), { tier: 'unstated' }, { seniorityGap: 0 });
   ok('candidate fee is a red flag', red.soft.some((f) => f.id === 'candidate_fee'));

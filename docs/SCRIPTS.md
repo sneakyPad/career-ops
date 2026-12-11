@@ -1971,7 +1971,7 @@ How the score is built:
 | North Star | JD title vs `target_roles` (5 primary, 4 archetype, 3 partial, 1 none), minus seniority distance and an "N+ years" gap vs `experience_years`; `positive_keywords` nudge it up. |
 | Comp | Posted annual band vs `compensation.minimum` (same currency only). No figure → unknown. |
 | Cultural signals | Detected remote/hybrid/on-site vs `work_mode`, `locations`, and positive signals (async, learning budget, leave, equity). |
-| Red flags | `dealbreakers` (hard stop → `Skip`, score capped at `hard_stop_cap`), `red_flags`, no sponsorship when you need it, candidate fees, unpaid/commission-only, fixed term, culture red-flag wording. |
+| Red flags | posting location naming none of `eligible_locations` (e.g. "Remote - Poland" for someone in Germany), `dealbreakers` (hard stop → `Skip`, score capped at `hard_stop_cap`), `red_flags`, no sponsorship when you need it, candidate fees, unpaid/commission-only, fixed term, culture red-flag wording. |
 
 Global score = weighted mean of the dimensions that have evidence (weights in
 `rules_eval.weights`); unknown dimensions are left out rather than scored
