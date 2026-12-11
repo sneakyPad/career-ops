@@ -85,6 +85,7 @@ const BAD_JD = [
   ok('detects remote', detectWorkMode('This is a fully remote role.').mode === 'remote');
   ok('detects on-site', detectWorkMode('The role is on-site in Lyon.').mode === 'onsite');
   ok('"not remote" is not remote', detectWorkMode('This role is not remote. Office based in Lyon.').mode === 'onsite');
+  ok('location field "Remote" outranks office prose', detectWorkMode('Join us in-person at our office.', 'Germany (Remote)').mode === 'remote');
   ok('no work mode stated → null', detectWorkMode('We build things.').mode === null);
 
   ok('no-sponsorship is a hard tier only when the user needs sponsorship',
