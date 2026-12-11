@@ -115,6 +115,14 @@ const BAD_JD = [
   ok('restricted location adds a geo red flag', restricted.dims.red_flags.soft.some((f) => f.id === 'geo_restriction'));
   ok('restricted location caps the score at Consider', restricted.score <= 3.4 && restricted.decision === 'Consider', `${restricted.score} ${restricted.decision}`);
 
+  const strictProfile = { ...PROFILE, location: { country: 'Germany', needs_sponsorship: false }, rules_eval: { work_mode: ['remote'], strict_work_mode: true, strict_location: true, eligible_locations: ['Germany', 'Europe'] } };
+  const strictGeo = evaluate({ jdText: GOOD_JD, cvText: CV, profile: strictProfile, location: 'Remote - France' });
+  ok('strict_location: other-country remote is a hard stop', strictGeo.hardStop && strictGeo.decision === 'Skip', `${strictGeo.score} ${strictGeo.decision}`);
+  const strictMode = evaluate({ jdText: GOOD_JD, cvText: CV, profile: strictProfile, location: 'Berlin, Germany (Hybrid)' });
+  ok('strict_work_mode: hybrid is a hard stop when only remote is accepted', strictMode.hardStop && strictMode.decision === 'Skip');
+  const strictOk = evaluate({ jdText: GOOD_JD, cvText: CV, profile: strictProfile, location: 'Remote, Germany' });
+  ok('strict rules pass remote Germany', !strictOk.hardStop, JSON.stringify(strictOk.dims.red_flags.evidence));
+
   const red = scoreRedFlags('Please pay a registration fee.', resolveRulesConfig(null), { tier: 'unstated' }, { seniorityGap: 0 });
   ok('candidate fee is a red flag', red.soft.some((f) => f.id === 'candidate_fee'));
 }

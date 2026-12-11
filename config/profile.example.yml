@@ -333,6 +333,8 @@ cv:
 #   must_have_skills: ["Go", "Python"] # none present in the JD → stack mismatch
 #   bonus_skills: ["Kubernetes"]       # present in the JD → CV match bonus
 #   avoid_skills: ["PHP"]              # present in the JD → CV match penalty
+#   strict_work_mode: false            # true: a work mode outside work_mode is a hard stop
+#   strict_location: false             # true: a location outside eligible_locations is a hard stop
 #   hard_stop_cap: 2.0                 # max global score when a dealbreaker hits
 #   geo_restricted_cap: 3.4            # max global score when the location is outside eligible_locations
 
